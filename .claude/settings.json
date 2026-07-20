@@ -1,0 +1,37 @@
+{
+  "$schema_comment": "Hooks que automatizan la verificación. Los ejecuta el harness, no el agente, así que no se pueden saltar.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; case \"$f\" in *.js) node --check \"$f\" 2>&1 | tail -5 ;; esac; } || true",
+            "description": "Chequeo de sintaxis rápido tras cada edición de un .js. Feedback barato; la suite pesada va en el hook Stop."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./init.sh > /tmp/labcontrol_init.log 2>&1 && echo '[harness] init.sh OK' || (echo '[harness] init.sh FALLO — revisa /tmp/labcontrol_init.log antes de cerrar' && tail -20 /tmp/labcontrol_init.log)",
+            "description": "Antes de cerrar la sesión, fuerza una verificación completa (sintaxis + conexión a DB + tests)."
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(./init.sh)",
+      "Bash(npm start*)",
+      "Bash(npm test*)",
+      "Bash(node --test*)",
+      "Bash(node --check*)"
+    ]
+  }
+}

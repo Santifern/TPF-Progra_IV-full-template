@@ -1,0 +1,130 @@
+{
+  "project": "labcontrol",
+  "description": "Sistema de reserva y control de laboratorios. Backend Node/Express/Postgres, frontend estático (HTML + Bootstrap 5 + JS vanilla + FullCalendar.js) sin build tools.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "valid_status": [
+      "pending",
+      "in_progress",
+      "done",
+      "blocked"
+    ]
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "project_harness_and_server_initialization",
+      "title": "Inicialización del Servidor Express y Rutas Base",
+      "description": "Configura el punto de entrada del backend, los middlewares esenciales de Express (JSON y estáticos) y levanta el servidor local en modo observación.",
+      "acceptance": [
+        "index.js importa y ejecuta el servidor, escuchando en el puerto definido por la variable PORT de .env",
+        "El script 'dev' de package.json usa la bandera nativa --watch (node --watch index.js) para reinicio automático",
+        "src/app.js exporta la instancia de Express configurada con express.json() para parsear payloads y express.static('public') para servir el frontend",
+        "src/routes/api.routes.js define GET /api que responde 200 con el JSON { \"status\": \"ok\" }",
+        "Existe src/routes/api.routes.test.js (node:test) que hace la request a /api montando la app de src/app.js y verifica status 200 y body { status: 'ok' }"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "name": "static_frontend_skeleton_layout",
+      "title": "Esqueleto Base del Frontend Desacoplado",
+      "description": "Crea la estructura de archivos HTML iniciales y vacíos en public/, dividiendo las zonas pública, administrativa y compartida, según docs/architecture.md.",
+      "acceptance": [
+        "public/login.html existe con estructura HTML5 básica (doctype, html, head, body) y el enlace CDN de Bootstrap 5 (CSS) en el <head>",
+        "public/client/index.html existe y contiene un elemento contenedor con data-testid='calendar-container', vacío, listo para inicializar FullCalendar más adelante",
+        "public/admin/admin.html existe con estructura HTML5 básica y referencia a public/admin/js/admin.js",
+        "public/admin/js/admin.js existe como placeholder (archivo JS válido, puede estar vacío o con un comentario), sin lógica todavía",
+        "Servir el servidor de la feature 1 y hacer GET a /login.html, /client/index.html y /admin/admin.html devuelve 200 en los tres casos (verificación manual descrita en el informe, según docs/verification.md, ya que son archivos estáticos sin lógica testeable con node:test)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "name": "database_infrastructure_connection",
+      "title": "Configuración e Infraestructura de Conexión a Postgres",
+      "description": "Establece el módulo de configuración centralizado y el pool de conexiones hacia PostgreSQL usando las variables de entorno, siguiendo la regla de docs/architecture.md de que solo src/models/ y este módulo de config hablan con pg.",
+      "acceptance": [
+        "src/config/environment.js centraliza y exporta (named exports) las variables de entorno ya validadas: PORT, PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE, JWT_SECRET; lanza un Error descriptivo si falta alguna variable requerida",
+        "src/config/db.js inicializa un pg.Pool usando los valores de environment.js y exporta el pool (o una función getPool())",
+        "index.js, al arrancar, ejecuta una verificación de conexión (p. ej. pool.query('SELECT 1')) antes de empezar a escuchar; si falla, loguea un error controlado y termina el proceso con código distinto de 0 (no un stack trace crudo sin manejar)",
+        "Existe src/config/environment.test.js que verifica que environment.js lanza si falta una variable requerida (usando un entorno simulado)",
+        "Existe una verificación manual descrita en el informe (según docs/verification.md) mostrando el arranque exitoso contra una base Postgres real y el fallo controlado cuando la conexión no está disponible (p. ej. deteniendo Postgres temporalmente)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "name": "authentication_flow_and_route_protection",
+      "title": "Complete Authentication and Logout Flow",
+      "description": "Implements the login visual form, backend JWT generation, and secure client-side storage to restrict unauthorized access.",
+      "acceptance": [
+        "The public/login.html file contains a responsive Bootstrap 5 form that sends credentials via fetch() to POST /api/auth/login.",
+        "The src/controllers/auth.controller.js controller signs a JWT token if the email ends with @uca.edu.py and the password is valid.",
+        "The public/shared/js/auth.js file intercepts the loading of public/admin/admin.html and redirects to login.html if it does not detect a valid token in localStorage."
+      ],
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "name": "laboratory_crud_endpoints_and_views",
+      "title": "Laboratory CRUD and Admin Tables",
+      "description": "Develops the persistence APIs for laboratories and the interactive interface to create, edit, and list them in the control panel.",
+      "acceptance": [
+        "The src/routes/labs.routes.js file exposes GET, POST, PUT, and DELETE routes linked to SQL queries in PostgreSQL.",
+        "The src/middlewares/validate.middleware.js middleware rejects with HTTP 400 any Zod schemas missing critical data (name, block, capacity).",
+        "The public/admin/js/admin.js script dynamically injects laboratory rows into the admin.html DOM using Vanilla JavaScript template literals."
+      ],
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "name": "interactive_reservation_calendar_client",
+      "title": "Interactive Public Reservation Calendar",
+      "description": "Builds the public view where students and professors check laboratory availability visually via a schedule grid.",
+      "acceptance": [
+        "The public/client/js/calendar.js file initializes the FullCalendar.js library inside index.html, configuring the weekly agenda view.",
+        "The calendar performs an automatic fetch() to GET /api/reservations to render the occupied time slots in JSON format.",
+        "Clicking on an empty slot opens a responsive Bootstrap modal to capture the reservation request data."
+      ],
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "name": "reservation_business_rules_and_overlap_validation",
+      "title": "Overlap Control Algorithm and Academic Rules",
+      "description": "Core server-side logic responsible for processing reservations, preventing schedule overlaps, capacity excesses, or restricted days.",
+      "acceptance": [
+        "The src/controllers/reservation.controller.js controller intercepts the reservation POST and executes src/services/overlap.service.js.",
+        "The overlap service runs the mathematical query (NewStart < ExistingEnd AND NewEnd > ExistingStart) in the DB to block identical schedules.",
+        "The server returns a structured error JSON with an HTTP 409 code if the laboratory is already occupied or if the date falls on a weekend."
+      ],
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "name": "automated_email_notifications_service",
+      "title": "Email Notifications Module",
+      "description": "Automates the sending of asynchronous confirmation or cancellation email alerts for reserved slots to the requester's email.",
+      "acceptance": [
+        "The src/services/email.service.js file encapsulates the Nodemailer configuration, consuming SMTP connection variables from the .env file.",
+        "When a reservation is successfully inserted into the database, a background async function is triggered to send an email summary to the user.",
+        "Robust try/catch blocks are handled to prevent an email server failure from aborting a successful HTTP response to the client."
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "name": "administrative_analytics_dashboard",
+      "title": "Statistical Dashboard and Visual Reports",
+      "description": "Provides the administrator with key metrics on university infrastructure usage through interactive charts.",
+      "acceptance": [
+        "The src/routes/reservations.routes.js file implements a GET /api/reservations/stats endpoint that calculates data aggregations per laboratory.",
+        "The public/admin/js/dashboard.js file initializes the Chart.js library inside a dedicated section in admin.html.",
+        "The bar or pie chart updates dynamically by consuming parsed data from the statistical fetch() without reloading the page."
+      ],
+      "status": "pending"
+    }
+  ]
+}

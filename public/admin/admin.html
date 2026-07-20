@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabControl — Administración</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+</head>
+<body>
+  <main class="container py-5">
+    <h1>Panel de administración</h1>
+
+    <section class="mb-5">
+      <h2 class="h4">Nuevo laboratorio</h2>
+      <form id="lab-form" class="row g-2 align-items-end" data-testid="lab-form">
+        <div class="col-md-4">
+          <label for="lab-name" class="form-label">Nombre</label>
+          <input type="text" class="form-control" id="lab-name" name="name" data-testid="lab-name-input" required />
+        </div>
+        <div class="col-md-4">
+          <label for="lab-block" class="form-label">Bloque</label>
+          <input type="text" class="form-control" id="lab-block" name="block" data-testid="lab-block-input" required />
+        </div>
+        <div class="col-md-3">
+          <label for="lab-capacity" class="form-label">Capacidad</label>
+          <input type="number" class="form-control" id="lab-capacity" name="capacity" min="1" data-testid="lab-capacity-input" required />
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-primary" data-testid="lab-form-submit">Crear</button>
+        </div>
+      </form>
+      <p id="lab-form-error" class="text-danger mt-2 d-none" data-testid="lab-form-error"></p>
+    </section>
+
+    <section>
+      <h2 class="h4">Laboratorios</h2>
+      <table class="table table-striped" data-testid="labs-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Bloque</th>
+            <th>Capacidad</th>
+          </tr>
+        </thead>
+        <tbody id="labs-table-body" data-testid="labs-table-body"></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="/shared/js/auth.js"></script>
+  <script type="module" src="/admin/js/admin.js"></script>
+</body>
+</html>

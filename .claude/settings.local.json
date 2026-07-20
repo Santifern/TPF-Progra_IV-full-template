@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node *)",
+      "Bash(npm install *)",
+      "Bash(curl -s -i http://127.0.0.1:3000/api)",
+      "Bash(kill %1)",
+      "Bash(wait)",
+      "Bash(bash ./init.sh)",
+      "Bash(echo \"EXIT_CODE=$?\")",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(command -v psql pg_isready postgres)",
+      "Bash(bash init.sh)"
+    ]
+  }
+}
